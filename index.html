@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>واژه‌چرخ</title>
+<meta name="claude:search" content="واژه‌چرخ یک بازی کلمه‌سازی فارسی است. حروف روی یک دایره را به هم وصل می‌کنید تا کلمه بسازید و جدول را پر کنید، با نقشه مرحله‌ها، سکه، راهنما و جلوه‌های متحرک. A Persian word connect crossword puzzle.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#0f3d3e">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;800&display=swap" rel="stylesheet">
+<style>
+:root{--a:#0f3d3e;--b:#1d6a5c;--gold:#f2b84b;--paper:#fff8e8;--ink:#14332f}
+*{box-sizing:border-box}
+body{margin:0;height:100vh;height:100dvh;overflow:hidden;background:linear-gradient(var(--a),var(--b));color:var(--paper);font-family:Vazirmatn,Tahoma,sans-serif;user-select:none;-webkit-user-select:none;transition:background .8s}
+button{font:800 14px Vazirmatn,Tahoma,sans-serif;border:0;border-radius:99px;padding:8px 14px;background:var(--gold);color:var(--ink);cursor:pointer;box-shadow:0 3px 0 #0005;transition:transform .12s}
+button:active{transform:translateY(3px) scale(.95);box-shadow:none}
+</style>
+</head>
+<body>
+<style>
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#bg{z-index:0}#fx{z-index:8}
+main{position:relative;z-index:1;height:100%;max-width:420px;margin:auto;padding:10px;display:flex;flex-direction:column;align-items:center;gap:6px}
+header{width:100%;display:flex;justify-content:space-between;align-items:center;gap:6px;font-weight:800}
+.chip{background:#0004;border-radius:99px;padding:5px 12px;font-size:14px}
+.pop{animation:pop .45s}
+@keyframes pop{40%{transform:scale(1.35)}}
+#bar{width:70%;height:7px;border-radius:9px;background:#0004;overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .6s cubic-bezier(.3,1.6,.5,1)}
+</style>
+<canvas id="bg"></canvas>
+<main>
+<header><button id="map">نقشه</button><span class="chip" id="lv"></span><span class="chip" id="coin"></span><button id="snd" aria-label="صدا"></button></header>
+<div id="bar"><i></i></div>
+<style>
+#area{flex:1;min-height:0;width:100%;display:grid;place-items:center}
+#grid{display:grid;gap:3px}
+.cell{border-radius:8px;background:#ffffff1f;box-shadow:inset 0 2px 5px #0004;display:grid;place-items:center;font-weight:800;color:transparent;animation:drop .5s both cubic-bezier(.3,1.5,.5,1)}
+.cell.on{background:var(--paper);color:var(--ink);box-shadow:0 3px 0 #c9b98f}
+.cell.flip{animation:flip .55s}
+.cell.wave{animation:wave .6s}
+@keyframes drop{from{opacity:0;transform:translateY(-60px) rotate(-25deg)}}
+@keyframes flip{0%{transform:rotateY(90deg) scale(1.4)}60%{transform:rotateY(-20deg) scale(1.15)}}
+@keyframes wave{35%{transform:translateY(-14px) scale(1.12)}65%{transform:translateY(3px)}}
+</style>
+<div id="area"><div id="grid"></div></div>
+<style>
+#now{height:40px;font-size:24px;font-weight:800;color:var(--gold);text-shadow:0 2px 4px #0008;white-space:nowrap}
+#now.shake{animation:shake .45s;color:#ff8a8a}
+#now.good{animation:pop .5s}
+@keyframes shake{20%,60%{transform:translateX(-12px)}40%,80%{transform:translateX(12px)}}
+.fly{position:fixed;z-index:7;pointer-events:none;border-radius:8px;background:var(--gold);color:var(--ink);font-weight:800;display:grid;place-items:center}
+#wheel{position:relative;flex:none;width:230px;height:230px;border-radius:50%;background:radial-gradient(#ffffff26,#ffffff0d);box-shadow:0 0 0 3px #ffffff1a;touch-action:none}
+#wheel svg{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.L{position:absolute;left:0;top:0;width:52px;height:52px;margin:-26px;border-radius:50%;padding:0;font-size:25px;background:var(--paper);touch-action:none;transition:none;will-change:transform}
+.L.sel{background:var(--gold)}
+.L:active{transform:none}
+nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding-bottom:4px}
+</style>
+<div id="now" aria-live="polite"></div>
+<div id="wheel"><svg width="230" height="230"><path id="line" fill="none" stroke="#f2b84b" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/></svg></div>
+<nav><button id="ok">ثبت</button><button id="mix">جابه‌جایی</button><button id="hint">حرف 🪙۲۰</button><button id="bomb">کلمه 🪙۶۰</button></nav>
+</main>
+<canvas id="fx"></canvas>
+<style>
+.over{position:fixed;inset:0;z-index:6;background:#041b1ccc;display:grid;place-items:center;padding:16px}
+.over[hidden]{display:none}
+.card{width:min(100%,360px);max-height:90%;overflow:auto;background:var(--paper);color:var(--ink);border-radius:24px;padding:20px;text-align:center;animation:card .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes card{from{transform:scale(.3) translateY(200px);opacity:0}}
+.card h2{margin:0 0 8px}
+#stars{font-size:52px;color:var(--gold);display:flex;justify-content:center;gap:8px}
+#stars span{animation:star .7s both cubic-bezier(.3,2,.5,1)}
+@keyframes star{from{transform:scale(0) rotate(-200deg)}}
+#levels{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0}
+#levels button{padding:12px 0;border-radius:14px}
+#levels button:disabled{background:#d8d2c0;color:#8a857a;box-shadow:none}
+</style>
+<div class="over" id="win" hidden><div class="card"><h2 id="wt"></h2><div id="stars"></div><p id="wm"></p><button id="next"></button></div></div>
+<div class="over" id="mapv" hidden><div class="card"><h2>نقشه مرحله‌ها</h2><div id="levels"></div><button id="close">بستن</button></div></div>
+<script>
+const LEVELS=[{"l": "کتاب", "w": ["کتاب", "تاب", "تاک", "بت"]}, {"l": "باران", "w": ["باران", "انبار", "بار", "ران", "ناب"]}, {"l": "ستاره", "w": ["ستاره", "ستار", "تار", "راه", "رها", "سار"]}, {"l": "مدرسه", "w": ["مدرسه", "مدرس", "درس", "مهر", "سهم", "سرد"]}, {"l": "گلستان", "w": ["گلستان", "گلاس", "سنگ", "تنگ", "سال", "نسل"]}, {"l": "بهار", "w": ["بهار", "بها", "راه", "بار", "رها"]}, {"l": "دریا", "w": ["دریا", "دیر", "رای", "یار", "دار"]}, {"l": "دختر", "w": ["دختر", "درخت", "رخت", "دخت", "تر"]}, {"l": "کشتی", "w": ["کشتی", "کشت", "شک", "تک", "کیش"]}, {"l": "آسمان", "w": ["آسمان", "آسان", "سما", "مان", "نام", "اسم"]}, {"l": "پرنده", "w": ["پرنده", "پرده", "رنده", "دره", "پند", "رده"]}, {"l": "شکلات", "w": ["شکلات", "تلاش", "شکل", "شال", "تاک"]}, {"l": "پنجره", "w": ["پنجره", "پنج", "رنج", "پنجه", "نهر"]}, {"l": "سیاره", "w": ["سیاره", "سایه", "سیر", "یاس", "راه", "سیاه"]}, {"l": "مسافر", "w": ["مسافر", "سفر", "فارس", "سرما", "رسم", "سام"]}, {"l": "انگور", "w": ["انگور", "گور", "رنگ", "نور", "گران", "نگار"]}, {"l": "خورشید", "w": ["خورشید", "خورش", "شور", "خوش", "دور", "شیر", "دیو"]}, {"l": "نوروز", "w": ["نوروز", "روز", "زور", "نور", "وزن"]}, {"l": "پاییز", "w": ["پاییز", "پیاز", "پای", "زیپ"]}, {"l": "فرشته", "w": ["فرشته", "فرش", "رشته", "تره", "شهر"]}, {"l": "پروانه", "w": ["پروانه", "پروا", "روان", "نوه", "پونه", "راه", "وان"]}, {"l": "زمستان", "w": ["زمستان", "زمان", "مست", "ستم", "سنت", "ساز", "ناز", "ماست"]}, {"l": "کهکشان", "w": ["کهکشان", "کشان", "کاهش", "شاه", "شان", "کاه"]}, {"l": "تابستان", "w": ["تابستان", "بستان", "استان", "تاب", "بست", "نبات", "ناب"]}, {"l": "نمکدان", "w": ["نمکدان", "نمک", "کمان", "کدام", "دکان", "مان", "دان"]}, {"l": "قهرمان", "w": ["قهرمان", "قرمه", "مهر", "نرم", "رقم", "قهر", "مان"]}, {"l": "هندوانه", "w": ["هندوانه", "دانه", "نوه", "هندو", "وان", "ندا"]}, {"l": "دانشگاه", "w": ["دانشگاه", "دانش", "دانا", "شاد", "گناه", "شاه"]}, {"l": "کتابخانه", "w": ["کتابخانه", "کتاب", "خانه", "تابه", "بخت", "کاتب"]}];
+const EXTRA=["آب", "آن", "تب", "کت", "تا", "با", "ره", "هر", "در", "سر", "رس", "مار", "رام", "کار", "تر", "نان", "جان", "دام", "مام", "شب", "کم", "من", "نه", "ده", "مه", "به", "که", "سه", "تن", "ان", "رو", "دو", "مو", "سو", "گل", "گاو", "داس", "سنا", "انس", "ترس", "رست", "سمت", "ماه", "شام", "کاشت", "آش", "مات", "نشان", "تاش", "نرده", "پنهان", "زن", "زر", "رز", "دم", "مد", "مرد", "درم", "سرمه", "همسر", "شانه", "نشانه", "گرا", "ارگ", "رگ", "ناو", "ورد", "درو", "شهد", "نهاد"];
+function layout(words){
+  const order=[...words].sort((a,b)=>b.length-a.length);
+  function fits(g,w,x,y,dx,dy){
+    if(g[(x-dx)+','+(y-dy)]||g[(x+dx*w.length)+','+(y+dy*w.length)])return -1;
+    let cross=0;
+    for(let i=0;i<w.length;i++){
+      const cx=x+dx*i,cy=y+dy*i,c=g[cx+','+cy];
+      if(c){if(c!==w[i])return -1;cross++}
+      else if(g[(cx+dy)+','+(cy+dx)]||g[(cx-dy)+','+(cy-dx)])return -1;
+    }
+    return cross<w.length?cross:-1;
+  }
+  let best=null;
+  function go(g,placed,rest){
+    if(!rest.length){
+      const k=Object.keys(g).map(s=>s.split(',').map(Number)),xs=k.map(p=>p[0]),ys=k.map(p=>p[1]);
+      const W=Math.max(...xs)-Math.min(...xs)+1,H=Math.max(...ys)-Math.min(...ys)+1,s=Math.max(W,H)*100+W*H;
+      if(!best||s<best.s)best={s,W,H,mx:Math.min(...xs),my:Math.min(...ys),placed};
+      return;
+    }
+    if(++n>20000)return;
+    for(const w of rest)for(const p of placed)for(let i=0;i<w.length;i++)for(let j=0;j<p.w.length;j++){
+      if(w[i]!==p.w[j])continue;
+      const dx=1-p.dx,dy=1-p.dy,x=p.x+p.dx*j-dx*i,y=p.y+p.dy*j-dy*i;
+      if(fits(g,w,x,y,dx,dy)<1)continue;
+      const h={...g};[...w].forEach((c,k)=>h[(x+dx*k)+','+(y+dy*k)]=c);
+      go(h,[...placed,{w,x,y,dx,dy}],rest.filter(r=>r!==w));
+    }
+  }
+  let n=0;const f=order[0],g={};[...f].forEach((c,k)=>g[k+',0']=c);
+  go(g,[{w:f,x:0,y:0,dx:1,dy:0}],order.slice(1));
+  return best;
+}
+const $=i=>document.getElementById(i),fa=n=>n.toLocaleString('fa-IR',{useGrouping:false});
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let st={level:0,found:[],shown:[]};
+try{st=JSON.parse(localStorage.getItem('vajecharkh'))||st}catch(e){}
+st={coins:100,max:st.level,bonus:[],hints:0,mute:false,stars:{},...st};
+const save=()=>{try{localStorage.setItem('vajecharkh',JSON.stringify(st))}catch(e){}};
+const DICT=new Set([...LEVELS.flatMap(l=>l.w),...EXTRA]);
+const THEMES=[['#0f3d3e','#1d6a5c'],['#1b1f4b','#4a3f8f'],['#4a1d3f','#a1456b'],['#0b3560','#1f7aa8'],['#4a2410','#b0602a'],['#163016','#4f7d2c']];
+let cells={},lay,L,sel=[],btns=[],drag=false,moved=false,ptr=null,combo=0;
+
+/* صدا */
+let ac;
+function tone(f,d=.12,type='sine',when=0){
+  if(st.mute)return;
+  try{ac=ac||new AudioContext();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+when;
+  o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}
+}
+const chord=a=>a.forEach((f,i)=>tone(f,.25,'triangle',i*.09));
+
+/* ذرات با فیزیک: گرانش، مقاومت هوا، برخورد و جهش */
+const fx=$('fx').getContext('2d'),bg=$('bg').getContext('2d');let parts=[],W,H;
+function size(){const r=devicePixelRatio||1;W=innerWidth;H=innerHeight;for(const c of[$('fx'),$('bg')]){c.width=W*r;c.height=H*r;c.getContext('2d').setTransform(r,0,0,r,0,0)}}
+const COL=['#f2b84b','#ff6b6b','#5ce1c6','#8ab4ff','#f78fd1','#fff8e8'];
+function emit(type,x,y,n){
+  if(calm)return;
+  for(let i=0;i<n;i++){
+    const a=Math.random()*Math.PI*2,v=80+Math.random()*320;
+    parts.push({type,x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-(type==='spark'?0:220),r:type==='coin'?9:type==='balloon'?16:3+Math.random()*5,c:COL[Math.random()*COL.length|0],rot:a,spin:Math.random()*12-6,life:type==='spark'?.7:type==='balloon'?6:2.6});
+  }
+}
+const motes=Array.from({length:26},()=>({x:Math.random(),y:Math.random(),r:4+Math.random()*18,v:.01+Math.random()*.03,p:Math.random()*7}));
+function drawFx(dt,t){
+  bg.clearRect(0,0,W,H);
+  for(const m of motes){
+    if(!calm){m.y-=m.v*dt;if(m.y<-.05)m.y=1.05}
+    bg.fillStyle='#ffffff12';bg.beginPath();bg.arc(m.x*W+Math.sin(t+m.p)*18,m.y*H,m.r,0,7);bg.fill();
+  }
+  fx.clearRect(0,0,W,H);
+  for(const p of parts){
+    p.life-=dt;p.rot+=p.spin*dt;
+    if(p.type==='balloon'){p.vy-=260*dt;p.vx*=.97;p.vy*=.97;p.x+=Math.sin(t*3+p.spin)*.6}
+    else{p.vy+=(p.type==='spark'?200:900)*dt;p.vx*=.99}
+    p.x+=p.vx*dt;p.y+=p.vy*dt;
+    if(p.type!=='balloon'){
+      if(p.y>H-p.r&&p.vy>0){p.y=H-p.r;p.vy*=-.55;p.vx*=.8;p.spin*=.7}
+      if((p.x<p.r&&p.vx<0)||(p.x>W-p.r&&p.vx>0))p.vx*=-.7;
+    }
+    fx.save();fx.globalAlpha=Math.max(0,Math.min(1,p.life*2));fx.translate(p.x,p.y);fx.fillStyle=p.c;
+    if(p.type==='coin'){fx.scale(Math.abs(Math.cos(p.rot))+.15,1);fx.fillStyle='#f2b84b';fx.beginPath();fx.arc(0,0,p.r,0,7);fx.fill();fx.strokeStyle='#9a6a12';fx.lineWidth=2;fx.stroke()}
+    else if(p.type==='balloon'){fx.beginPath();fx.ellipse(0,0,p.r,p.r*1.25,0,0,7);fx.fill();fx.strokeStyle='#fff8';fx.beginPath();fx.moveTo(0,p.r*1.25);fx.quadraticCurveTo(Math.sin(t*5+p.spin)*8,p.r*2,0,p.r*2.8);fx.stroke()}
+    else{fx.rotate(p.rot);if(p.type==='spark'){fx.beginPath();fx.arc(0,0,Math.max(0,p.r*p.life),0,7);fx.fill()}else fx.fillRect(-p.r,-p.r/2,p.r*2,p.r)}
+    fx.restore();
+  }
+  parts=parts.filter(p=>p.life>0&&p.y>-80);
+}
+
+/* چرخ حروف: هر حرف با فنر به جای خودش کشیده می‌شود */
+function place(){
+  btns.forEach((b,i)=>{const a=i/btns.length*2*Math.PI-Math.PI/2;b.hx=115+82*Math.cos(a);b.hy=115+82*Math.sin(a)});
+}
+function letters(){
+  clear();btns.forEach(b=>b.remove());
+  btns=[...L.l].map((c,i)=>{
+    const b=document.createElement('button');b.className='L';b.textContent=c;b.x=115;b.y=115;b.vx=b.vy=0;b.s=1;
+    b.addEventListener('pointerdown',e=>{e.preventDefault();b.releasePointerCapture?.(e.pointerId);drag=true;moved=false;pointer(e);pick(b)});
+    b.addEventListener('click',e=>{if(e.detail===0)pick(b)});
+    $('wheel').append(b);return b;
+  });
+  mix();
+}
+function mix(){
+  clear();
+  for(let i=btns.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[btns[i],btns[j]]=[btns[j],btns[i]]}
+  place();btns.forEach(b=>{b.vx+=(Math.random()-.5)*700;b.vy+=(Math.random()-.5)*700});tone(300,.15,'sawtooth');
+}
+function springs(dt,t){
+  for(const b of btns){
+    const on=sel.includes(b),ty=b.hy+(calm||on?0:Math.sin(t*2+b.hx)*2);
+    b.vx+=((b.hx-b.x)*170-b.vx*13)*dt;b.vy+=((ty-b.y)*170-b.vy*13)*dt;
+    b.x+=b.vx*dt;b.y+=b.vy*dt;b.s+=((on?1.18:1)-b.s)*Math.min(1,dt*18);
+    b.style.transform=`translate(${b.x}px,${b.y}px) scale(${b.s})`;
+  }
+  let d=sel.map((b,i)=>(i?'L':'M')+b.x+' '+b.y).join('');
+  if(drag&&ptr&&sel.length){const a=sel[sel.length-1],dist=Math.hypot(ptr.x-a.x,ptr.y-a.y);d+=`Q${(a.x+ptr.x)/2} ${(a.y+ptr.y)/2+Math.min(30,dist*.25)} ${ptr.x} ${ptr.y}`}
+  $('line').setAttribute('d',d);
+}
+let last=0;
+function loop(now){const dt=Math.min((now-last)/1000||0,.033);last=now;springs(dt,now/1000);drawFx(dt,now/1000);requestAnimationFrame(loop)}
+
+/* بازی */
+const keysOf=p=>[...p.w].map((c,i)=>(p.x+p.dx*i-lay.mx)+','+(p.y+p.dy*i-lay.my));
+function say(t,cls){const n=$('now');n.className='';void n.offsetWidth;n.textContent=t;if(cls)n.className=cls}
+function fit(){
+  const a=$('area'),s=Math.max(20,Math.min(46,Math.floor(a.clientWidth/lay.W)-3,Math.floor(a.clientHeight/lay.H)-3)),g=$('grid');
+  g.style.gridTemplateColumns=`repeat(${lay.W},${s}px)`;g.style.gridAutoRows=s+'px';g.style.fontSize=s*.55+'px';
+}
+function load(){
+  L=LEVELS[st.level];lay=layout(L.w);cells={};
+  const th=THEMES[Math.floor(st.level/5)%THEMES.length];
+  document.documentElement.style.setProperty('--a',th[0]);document.documentElement.style.setProperty('--b',th[1]);
+  const g=$('grid');g.innerHTML='';
+  for(const p of lay.placed)keysOf(p).forEach((k,i)=>{
+    if(cells[k])return;
+    const [x,y]=k.split(',').map(Number),d=document.createElement('div');
+    d.className='cell';d.textContent=p.w[i];d.style.gridColumn=x+1;d.style.gridRow=y+1;d.style.animationDelay=(x+y)*.05+'s';
+    g.append(d);cells[k]=d;
+  });
+  st.shown.forEach(k=>cells[k]?.classList.add('on'));
+  fit();letters();say('');update();
+}
+function hud(){
+  $('lv').textContent=`مرحله ${fa(st.level+1)} از ${fa(LEVELS.length)}`;
+  $('coin').textContent='🪙 '+fa(st.coins);$('snd').textContent=st.mute?'🔇':'🔊';
+  $('bar').firstChild.style.width=100*lay.placed.filter(p=>st.found.includes(p.w)).length/lay.placed.length+'%';
+}
+function earn(n){st.coins+=n;const c=$('coin');c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop')}
+function draw(){btns.forEach(b=>b.classList.toggle('sel',sel.includes(b)));say(sel.map(b=>b.textContent).join(''))}
+function pick(b){if(sel.includes(b))return;sel.push(b);draw();tone(330*Math.pow(1.122,sel.length),.1);const r=b.getBoundingClientRect();emit('spark',r.x+r.width/2,r.y+r.height/2,8)}
+function clear(){sel=[];draw()}
+function submit(){
+  const w=sel.map(b=>b.textContent).join('');if(!w)return;
+  const from=sel.map(b=>b.getBoundingClientRect());clear();
+  const p=lay.placed.find(p=>p.w===w);
+  if(p){
+    if(st.found.includes(w)){say(w+' قبلاً پیدا شده','shake');keysOf(p).forEach((k,i)=>anim(cells[k],'wave',i*70));return}
+    st.found.push(w);combo++;const gain=w.length*2+(combo>1?combo*2:0);earn(gain);
+    say((combo>1?`زنجیره ${fa(combo)}! `:'آفرین! ')+'+'+fa(gain),'good');chord([523,659,784]);
+    fly(from,keysOf(p));
+  }else if(DICT.has(w)&&w.length>1){
+    if(st.bonus.includes(st.level+':'+w))return say('این جایزه را گرفته‌ای','shake');
+    st.bonus.push(st.level+':'+w);earn(10);say('کلمه جایزه! +۱۰','good');chord([784,988,1175]);
+    emit('coin',W/2,H*.55,14);save();hud();
+  }else{combo=0;say(w+' نیست','shake');tone(130,.3,'square');btns.forEach(b=>b.vx+=(Math.random()-.5)*400)}
+}
+function anim(el,c,delay){setTimeout(()=>{el.classList.remove('flip','wave');el.style.animationDelay='0s';void el.offsetWidth;el.classList.add(c)},delay)}
+function fly(from,ks){
+  const lv=st.level;
+  ks.forEach(k=>{if(!st.shown.includes(k))st.shown.push(k)});
+  update();
+  ks.forEach((k,i)=>{
+    const el=cells[k],a=from[i],b=el.getBoundingClientRect();
+    const land=()=>{if(st.level!==lv)return;el.classList.add('on');anim(el,'flip',0);emit('spark',b.x+b.width/2,b.y+b.height/2,10);tone(600+i*80,.08)};
+    if(calm||!el.animate)return land();
+    const f=document.createElement('div');f.className='fly';f.textContent=el.textContent;
+    f.style.cssText=`left:${b.x}px;top:${b.y}px;width:${b.width}px;height:${b.height}px;font-size:${b.width*.55}px`;document.body.append(f);
+    const dx=a.x-b.x,dy=a.y-b.y;
+    f.animate([{transform:`translate(${dx}px,${dy}px) scale(1.3)`},{transform:`translate(${dx/2+60}px,${dy/2-70}px) scale(1.6) rotate(200deg)`,offset:.5},{transform:'rotate(360deg)'}],{duration:550,delay:i*80,easing:'ease-in-out',fill:'backwards'}).onfinish=()=>{f.remove();land()};
+  });
+}
+function update(){
+  for(const p of lay.placed)if(!st.found.includes(p.w)&&keysOf(p).every(k=>st.shown.includes(k)))st.found.push(p.w);
+  const done=lay.placed.every(p=>st.found.includes(p.w));
+  if(done&&st.level<LEVELS.length-1)st.max=Math.max(st.max,st.level+1);
+  save();hud();
+  if(done){const lv=st.level;setTimeout(()=>{if(st.level===lv&&$('win').hidden)win()},1400)}
+}
+function win(){
+  const n=st.hints===0?3:st.hints<3?2:1,fin=st.level===LEVELS.length-1;
+  if(!st.stars[st.level]){earn(20);save();hud()}
+  st.stars[st.level]=Math.max(n,st.stars[st.level]||0);save();
+  $('wt').textContent=fin?'همه مرحله‌ها تمام شد!':['عالی بود!','فوق‌العاده!','آفرین!','شگفت‌انگیز!'][st.level%4];
+  $('stars').innerHTML=[0,1,2].map(i=>`<span style="animation-delay:${.3+i*.25}s;opacity:${i<n?1:.25}">★</span>`).join('');
+  $('wm').textContent=`مجموع سکه‌ها: ${fa(st.coins)}`;$('next').textContent=fin?'دیدن نقشه':'مرحله بعد';$('win').hidden=false;
+  chord([523,659,784,1046,1318]);
+  const kind=st.level%3;
+  if(kind===0){emit('confetti',W/2,H/3,160)}
+  else if(kind===1){emit('balloon',W*.3,H+10,14);emit('balloon',W*.7,H+10,14)}
+  else [0,350,700,1050].forEach(d=>setTimeout(()=>{emit('spark',W*(.2+Math.random()*.6),H*(.1+Math.random()*.3),70);tone(200+Math.random()*300,.3,'square')},d));
+}
+function go(i){st.level=i;st.found=[];st.shown=[];st.hints=0;combo=0;parts=[];$('win').hidden=$('mapv').hidden=true;load()}
+function showMap(){
+  const box=$('levels');box.innerHTML='';
+  LEVELS.forEach((l,i)=>{
+    const b=document.createElement('button');b.disabled=i>st.max;
+    b.innerHTML=fa(i+1)+'<br><small>'+(i>st.max?'🔒':'★'.repeat(st.stars[i]||0)||'·')+'</small>';
+    b.onclick=()=>i===st.level?$('mapv').hidden=true:go(i);box.append(b);
+  });
+  $('mapv').hidden=false;
+}
+const openWords=()=>lay.placed.filter(p=>!st.found.includes(p.w));
+function buy(cost,ks){
+  if(!ks.length)return;
+  if(st.coins<cost)return say('سکه کافی نیست','shake');
+  st.coins-=cost;st.hints+=ks.length;
+  ks.forEach((k,i)=>{st.shown.push(k);cells[k].classList.add('on');anim(cells[k],'flip',i*100);const r=cells[k].getBoundingClientRect();emit('spark',r.x+r.width/2,r.y+r.height/2,16);tone(880+i*60,.1,'triangle',i*.1)});
+  update();
+}
+function pointer(e){const r=$('wheel').getBoundingClientRect();ptr={x:e.clientX-r.left,y:e.clientY-r.top}}
+addEventListener('pointermove',e=>{
+  if(!drag)return;pointer(e);
+  const b=document.elementFromPoint(e.clientX,e.clientY);
+  if(!btns.includes(b))return;
+  if(b===sel[sel.length-2]){sel.pop();draw();moved=true}
+  else if(!sel.includes(b)){pick(b);moved=true}
+});
+addEventListener('pointerup',()=>{if(drag&&moved)submit();drag=false});
+addEventListener('pointercancel',()=>{drag=false;clear()});
+addEventListener('resize',()=>{size();fit()});
+$('ok').onclick=submit;$('mix').onclick=mix;
+$('hint').onclick=()=>{const k=Object.keys(cells).filter(k=>!st.shown.includes(k));buy(20,k.slice(0,1))};
+$('bomb').onclick=()=>{const p=openWords()[0];if(p)buy(60,keysOf(p).filter(k=>!st.shown.includes(k)))};
+$('map').onclick=showMap;$('close').onclick=()=>$('mapv').hidden=true;
+$('snd').onclick=()=>{st.mute=!st.mute;save();hud()};
+$('next').onclick=()=>{if(st.level===LEVELS.length-1){$('win').hidden=true;showMap()}else go(st.level+1)};
+size();load();requestAnimationFrame(loop);
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+</body>
+</html>
